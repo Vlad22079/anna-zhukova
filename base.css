@@ -1,0 +1,77 @@
+/* ==========================================================
+   Базовые правила (design-system/BASE-RULES.md) – общие для 4 вариантов.
+   Подключается ПОСЛЕДНИМ. Цветов не задаёт – только поведение.
+   ========================================================== */
+
+/* картинки с width/height не растягиваются */
+:where(img){height:auto}
+
+/* 2. Текст: без висячих слов, ровные заголовки, цифры одной ширины */
+:where(h1,h2,h3,h4,.h2,.h3,.quote,.idea,.perm,.permission,.big,.lotus__big,.story__big,.preorder__title,.service__lead,.svc__lead,.milk__lead){text-wrap:balance}
+:where(p,li,dd,figcaption,blockquote){text-wrap:pretty}
+:where([class*="price"],.stats b,.facts b,.meta b,.buy__rows b,.buyline__p,.cta__p,.cta-band__price,.pay span,.glass-wide b,.timeline span,.flow span,.glow-num,.rail__n){font-variant-numeric:tabular-nums}
+
+/* 3. Состояния */
+a,button,summary,label[for]{cursor:pointer}
+:where(a,button,summary,[tabindex]):focus-visible{outline:2px solid currentColor;outline-offset:3px}
+button:active,.btn:active,.br:active,.chip:active,.path:active,.route:active,.st:active{scale:.97;transition:scale .12s}
+
+/* 4. Касание: все цели ≥ 44 px */
+.chip,.footer__legal a,.foot nav a,.foot a,.contacts__row a,.start__contacts a,.link-u,.logo,.bar__logo,
+.nav a,.grid-nav a,.rail__i,.next,.draw__btn,.qa summary,.faq summary,.arr,.dot-btn,.br--sm,.social{min-height:44px}
+.footer__legal a,.foot nav a,.foot a,.contacts__row a,.start__contacts a,.link-u,.rail__i{display:inline-flex;align-items:center}
+.footer__legal,.foot nav{gap:8px 24px!important}
+
+/* 1. Пустые строки: честные плейсхолдеры вместо серых полос */
+.tbd-note{display:block;font-size:.95em;line-height:1.45;opacity:.85}
+.tbd-word{font-size:.62em!important;letter-spacing:0!important;opacity:.7;white-space:nowrap}
+.rv-ph{display:flex;flex-direction:column;gap:14px}
+.rv-ph__k{font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.7}
+.rv-ph__t{font-size:clamp(20px,1.8vw,24px);line-height:1.25;margin:0}
+.rv-ph__s{font-size:15px;opacity:.72;margin:0}
+
+/* 6. Движение – общие механики motion.js */
+.split .wd{display:inline-block;overflow:hidden;vertical-align:bottom;padding:.16em .02em .08em;margin:-.16em -.02em -.08em}
+.split .wd > i{display:inline-block;font-style:inherit;transform:translateY(0);transition:transform .9s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--k,0) * 45ms)}
+.motion-ready .split:not(.in) .wd > i{transform:translateY(102%)}
+[data-wipe]{clip-path:inset(0 0 0 0 round var(--wipe-r,0px));transition:clip-path 1.2s cubic-bezier(.65,0,.2,1)}
+.motion-ready [data-wipe]:not(.in){clip-path:inset(0 0 100% 0 round var(--wipe-r,0px))}
+[data-zoom]{overflow:hidden}
+[data-zoom] > img,[data-zoom] > video{transform:scale(var(--z,1));transition:transform .2s linear;will-change:transform}
+[data-bloom]{transform:scale(var(--b,1));opacity:var(--bo,1);will-change:transform,opacity}
+video[data-autovideo]{display:block;width:100%;height:100%;object-fit:cover}
+
+@media (prefers-reduced-motion:reduce){
+  .split .wd > i,[data-wipe],[data-zoom] > img,[data-bloom]{transform:none!important;clip-path:none!important;opacity:1!important;transition:none!important}
+  .motion-ready .split:not(.in) .wd > i{transform:none}
+  .motion-ready [data-wipe]:not(.in){clip-path:none}
+  .marquee__in,.dust,.beam,.badge > svg:first-child,.spin > svg,.orb,.next__a{animation:none!important}
+}
+
+/* оформленные места под отзывы (вместо серых полос) */
+.rv-ph__q{display:block;font:500 96px/.7 "Cormorant Garamond",Georgia,serif;height:46px;margin-bottom:18px;opacity:.9}
+.rv-ph{margin-top:auto;margin-bottom:auto}
+.rv-ph--shot{align-items:center;text-align:center;justify-content:center;height:100%}
+.rv-ph__frame{display:grid;place-items:center;width:58%;aspect-ratio:9/15;border-radius:22px;box-shadow:inset 0 0 0 1.5px currentColor;opacity:.35;margin-bottom:8px}
+.rv-ph__frame svg{width:40%;height:auto;fill:none;stroke:currentColor}
+.phone__card{display:block;width:100%;padding:7px 8px;border-radius:8px;background:rgba(255,255,255,.7);font:500 10px/1.2 "Inter Tight",sans-serif!important;font-style:normal!important;letter-spacing:.08em;text-transform:uppercase;color:#4E3A70!important;text-align:center}
+
+/* «Кино»: GSAP + Lenis + частицы */
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+.lenis.lenis-stopped{overflow:hidden}
+[data-particles]{isolation:isolate}
+.particles{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.st-line{padding-bottom:.08em;margin-bottom:-.08em;padding-top:.14em;margin-top:-.14em}
+[data-hero-out]{transform-origin:50% 0}
+
+/* навигация по главам появляется после первого экрана */
+.rail{transition:opacity .4s,transform .4s}
+body[data-cur="1"] .rail{opacity:0;pointer-events:none;transform:translateY(12px)}
+
+/* раскрытие лотоса: радиальная маска с растворённым краем (без квадратов и резких кругов) */
+.bloom-m{--bm:1;-webkit-mask:radial-gradient(closest-side at 50% 52%,#000 calc(var(--bm) * 46%),transparent calc(var(--bm) * 100%)) !important;mask:radial-gradient(closest-side at 50% 52%,#000 calc(var(--bm) * 46%),transparent calc(var(--bm) * 100%)) !important}
+.bloom-m > video,.bloom-m > img{-webkit-mask:none;mask:none}
+video.bloom-m{mix-blend-mode:screen}
+/* заголовки: слова не рвутся посередине */
+h1,h2,h3,.h2,[class*="__h"]{overflow-wrap:normal;word-break:normal;-webkit-hyphens:manual;hyphens:manual}
