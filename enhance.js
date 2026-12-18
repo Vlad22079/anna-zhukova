@@ -103,7 +103,7 @@
         items: ['img/v2/cards.webp', 'img/v11/box-set.webp', 'img/v11/kit-open.webp', 'img/v11/pouch.webp', 'img/v11/booklet.webp', 'img/v11/kit-full.webp']
           .map((image) => ({ image, text: '' })),
         bend: desk ? 2.4 : 1.4, borderRadius: 0.06, scrollSpeed: 1.6, showTitles: false, snap: true, autoScroll: 0, openOnClick: false });
-    }, { rootMargin: '300px' });
+    }, { rootMargin: '1600px 0px' }); // заранее: загрузка фото в WebGL не попадает на момент прокрутки
     io.observe(gal);
   }
 

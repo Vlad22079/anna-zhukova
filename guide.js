@@ -35,24 +35,30 @@
   const hero = chapters[0];
   const endZone = $('[data-sticky-hide]');
 
+  // r46: сначала все замеры, потом запись и только если что-то поменялось.
+  // Раньше каждый кадр писалась переменная --scroll на <html> (нигде не используется) –
+  // это пересчитывало стили всей страницы и давало рывки прокрутки.
+  let prevCur = -1, prevBar = null, prevShow = null;
   const onScroll = () => {
-    const h = document.documentElement.scrollHeight - innerHeight;
+    const vh = innerHeight;
+    const h = document.documentElement.scrollHeight - vh;
     const p = h > 0 ? scrollY / h : 0;
-    if (bar) bar.style.transform = `scaleX(${p})`;
-    document.documentElement.style.setProperty('--scroll', p.toFixed(4));
-    // активная глава
     let cur = 0;
-    chapters.forEach((s, i) => { if (s.getBoundingClientRect().top < innerHeight * 0.45) cur = i; });
-    railLinks.forEach((a, i) => a.classList.toggle('on', i === cur));
-    if (rail) rail.style.setProperty('--cur', cur);
-    document.body.dataset.cur = cur + 1;
-    if (hero) document.body.classList.toggle('bar-on', hero.getBoundingClientRect().bottom < 90);
-    if (sticky && hero) {
-      const past = hero.getBoundingClientRect().bottom < 0;
-      const atEnd = endZone && endZone.getBoundingClientRect().top < innerHeight;
-      sticky.classList.toggle('show', past && !atEnd);
+    for (let i = 0; i < chapters.length; i++) { if (chapters[i].getBoundingClientRect().top < vh * 0.45) cur = i; else break; }
+    const hb = hero ? hero.getBoundingClientRect().bottom : 0;
+    const atEnd = sticky && endZone ? endZone.getBoundingClientRect().top < vh : false;
+    const sr = scrubs.map((el) => el.getBoundingClientRect());
+    // запись
+    if (bar) bar.style.transform = `scaleX(${p.toFixed(4)})`;
+    if (cur !== prevCur) {
+      prevCur = cur;
+      railLinks.forEach((a, i) => a.classList.toggle('on', i === cur));
+      if (rail) rail.style.setProperty('--cur', cur);
+      document.body.dataset.cur = cur + 1;
     }
-    scrub();
+    if (hero) { const on = hb < 90; if (on !== prevBar) { prevBar = on; document.body.classList.toggle('bar-on', on); } }
+    if (sticky && hero) { const show = hb < 0 && !atEnd; if (show !== prevShow) { prevShow = show; sticky.classList.toggle('show', show); } }
+    scrub(sr, vh);
   };
 
   /* ---------- 5. текст, проявляющийся при чтении ---------- */
@@ -74,13 +80,17 @@
     walk(el);
     el._w = $$('.w', el);
   });
-  function scrub() {
-    scrubs.forEach((el) => {
-      const r = el.getBoundingClientRect();
-      const start = innerHeight * 0.9, end = innerHeight * 0.55;
+  function scrub(rects, vh) {
+    scrubs.forEach((el, k) => {
+      const r = rects ? rects[k] : el.getBoundingClientRect();
+      const H = vh || innerHeight;
+      const start = H * 0.9, end = H * 0.55;
       const p = Math.min(1, Math.max(0, (start - r.top) / (start - end + r.height * 0.3)));
       const n = Math.round(p * el._w.length);
-      el._w.forEach((w, i) => w.classList.toggle('lit', i < n));
+      if (n === el._n) return; // ничего не изменилось – не трогаем слова
+      const lo = Math.min(n, el._n ?? 0), hi = Math.max(n, el._n ?? el._w.length);
+      for (let i = lo; i < hi; i++) el._w[i].classList.toggle('lit', i < n);
+      el._n = n;
     });
   }
 
