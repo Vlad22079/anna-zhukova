@@ -112,7 +112,7 @@
         { label: 'Обо мне', href: '#about' }, { label: 'Индивидуальная работа', href: '#work' },
         { label: 'Путь Лотоса', href: '#lotus' }, { label: 'Отзывы', href: '#reviews' }, { label: 'Контакты', href: '#contacts' } ] },
       { title: 'Документы', links: [
-        { label: 'Реквизиты', href: '#' }, { label: 'Публичная оферта', href: '#' }, { label: 'Политика конфиденциальности', href: '#' } ] }
+        { label: 'Публичная оферта', href: 'https://docs.google.com/document/d/1gV1cqTJIpaQVePzlMiYbjq21DVAG11JJ/edit?usp=sharing' }, { label: 'Политика конфиденциальности', href: 'https://docs.google.com/document/d/1U9LVipeN7I10O1_8PVupAUYw9RH542EM/edit?usp=sharing' }, { label: 'Согласие на обработку персональных данных', href: 'https://docs.google.com/document/d/1v9lH-kX9lsJ_04wVbl9wr4CNBOH5hH1v/edit?usp=sharing' }, { label: 'Согласие на рассылку', href: 'https://docs.google.com/document/d/1HreQI72Qop2heZgHqATMCNRs_UAHRrkK/edit?usp=sharing' } ] }
     ],
     background: '#0E0818', ink: '#F3ECFA', muted: '#A99BBD', accent: '#E6D2AB',
     wordTop: '#7B58B8', wordFoot: '#140A22',

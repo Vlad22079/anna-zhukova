@@ -2954,3 +2954,48 @@ br.br-m{display:none}
 .own__photo--wide{max-width:680px!important}
 .own__photo--wide img{aspect-ratio:1000/540!important}
 @media (max-width:860px){.own__photo--wide{max-width:100%!important}}
+/* r45 · настоящая карточка с QR-кодом вместо нарисованного телефона */
+.guide__visual--card{display:block!important;isolation:isolate}
+.gcard{position:absolute;display:block;height:auto;border-radius:16px;box-shadow:0 30px 60px -28px rgba(42,22,69,.55),0 2px 6px rgba(42,22,69,.12)}
+.gcard--front{width:44%;max-width:250px;left:16%;top:50%;transform:translateY(-50%) rotate(-5deg);z-index:2}
+.gcard--back{width:40%;max-width:228px;right:13%;top:50%;transform:translateY(-46%) rotate(6deg);z-index:1;border-radius:14px}
+@media (max-width:640px){.guide__visual--card{height:400px!important}.gcard--front{width:48%;left:8%}.gcard--back{width:44%;right:6%}}
+/* r45 · Навигатор на 2027 год – небольшой продуктовый блок, светлая комната */
+.nav27{padding:clamp(56px,7vw,110px) 0 clamp(24px,3vw,40px)}
+.nav27__card{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(28px,4vw,64px);align-items:center;
+  padding:clamp(28px,4vw,56px);border-radius:var(--r-xl,32px);background:radial-gradient(120% 90% at 100% 0%,var(--lavender-2) 0,#FBF8F3 60%);
+  box-shadow:0 0 0 1px rgba(91,45,160,.10) inset,0 40px 80px -50px rgba(42,22,69,.35)}
+.nav27__text{min-width:0;color:#3B3346;font:400 16px/1.6 var(--text)}
+.nav27__text p{margin:0 0 12px;max-width:56ch}
+.nav27__kick{font:500 12px/1.3 var(--text)!important;letter-spacing:.18em;text-transform:uppercase;color:var(--violet)}
+.nav27__h{margin:6px 0 8px;font:300 clamp(34px,4vw,54px)/1.05 var(--display);color:var(--ink,#1F1B24);text-wrap:balance}
+.nav27__h em{display:block}
+.nav27__lead{font:italic 400 clamp(20px,1.8vw,24px)/1.3 var(--serif)!important;color:var(--violet)!important;margin-bottom:18px!important}
+.nav27__buy{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px;margin-top:22px}
+.nav27__price{font:400 clamp(28px,2.6vw,36px)/1 var(--display);color:var(--ink,#1F1B24);font-variant-numeric:tabular-nums}
+.nav27__side{position:relative;min-width:0;display:grid;place-items:center;padding-bottom:12px}
+.nav27__dial{width:min(100%,340px);height:auto;overflow:visible}
+.nav27__dial circle{fill:var(--gold)}
+.nav27__dial text{font:500 11px var(--text);fill:#7B6E89;text-anchor:middle;letter-spacing:.04em}
+.nav27__dial .nav27__orb{fill:none;stroke:rgba(91,45,160,.18);stroke-width:1}
+.nav27__dial .nav27__orb--in{stroke:rgba(195,160,106,.45);stroke-dasharray:2 5}
+.nav27__dial .nav27__yr{font:300 46px var(--display);fill:var(--violet);letter-spacing:.02em}
+.nav27__gift{margin:6px 0 0;display:grid;grid-template-columns:86px minmax(0,1fr);gap:14px;align-items:center;max-width:360px;
+  padding:12px 16px 12px 12px;border-radius:18px;background:rgba(255,255,255,.82);box-shadow:0 18px 40px -26px rgba(42,22,69,.45),0 0 0 1px rgba(195,160,106,.35) inset}
+.nav27__gift img{width:86px;height:auto;border-radius:8px;transform:rotate(-4deg);box-shadow:0 10px 20px -10px rgba(42,22,69,.5)}
+.nav27__gift figcaption{font:400 13.5px/1.45 var(--text);color:#4A4155}
+.nav27__gift b{display:block;font-weight:600;color:var(--ink,#1F1B24);margin-bottom:3px}
+@media (max-width:860px){
+  .nav27__card{grid-template-columns:1fr}
+  .nav27__side{order:-1}
+  .nav27__dial{width:min(78%,280px)}
+  .nav27__buy .btn{width:100%}
+}
+/* QR-сторона впереди: она и есть суть блока */
+.gcard--front{width:40%!important;max-width:230px!important;left:12%!important;transform:translateY(-54%) rotate(-7deg)!important;z-index:1!important}
+.gcard--back{width:42%!important;max-width:240px!important;right:12%!important;transform:translateY(-44%) rotate(4deg)!important;z-index:2!important}
+@media (max-width:640px){.gcard--front{width:44%!important;left:7%!important}.gcard--back{width:46%!important;right:6%!important}}
+.gfact__note{display:block;margin-top:2px;font:400 12px/1.3 var(--text);letter-spacing:.02em;color:rgba(243,236,250,.62)}
+.deck-static{position:absolute;inset:0;display:flex;gap:16px;align-items:center;justify-content:center;padding:0 16px;overflow:hidden}
+.deck-static img{flex:0 1 200px;min-width:0;aspect-ratio:4/5;object-fit:cover;border-radius:16px;box-shadow:0 24px 50px -24px rgba(0,0,0,.6)}
+@media (max-width:640px){.deck-static img:nth-child(n+3){display:none}}

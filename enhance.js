@@ -246,3 +246,21 @@
 
   if (ST) setTimeout(() => ST.refresh(), 400);
 })();
+
+/* r45 · если браузер отобрал у живого слоя WebGL (много вкладок, слабая видеокарта), холст мог стать белой полосой.
+   Прячем такой холст, а вместо галереи комплекта показываем обычные фото */
+(() => {
+  const GAL = ['img/v2/cards.webp', 'img/v11/box-set.webp', 'img/v11/kit-open.webp', 'img/v11/pouch.webp', 'img/v11/booklet.webp'];
+  document.addEventListener('webglcontextlost', (e) => {
+    const c = e.target;
+    if (!(c instanceof HTMLCanvasElement)) return;
+    c.style.visibility = 'hidden';
+    const gal = c.closest('[data-deck-gallery]');
+    if (gal && !gal.querySelector('.deck-static')) {
+      const row = document.createElement('div');
+      row.className = 'deck-static';
+      row.innerHTML = GAL.map((s) => `<img src="${s}" alt="" loading="lazy">`).join('');
+      gal.appendChild(row);
+    }
+  }, true);
+})();

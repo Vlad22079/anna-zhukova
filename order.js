@@ -45,10 +45,14 @@
         { v: '2 мл', price: '2 500 ₽', unit: 2500 },
         { v: '5 мл', price: '5 000 ₽', unit: 5000 }],
       fields: [F.name, F.phone, F.email, F.city, F.qty, F.contact, F.comment]
+    },
+    nav27: {
+      title: 'Твой личный навигатор на 2027 год', price: '3 500 ₽', note: 'Электронный формат',
+      fields: [F.name, F.birth, F.phone, F.email, F.contact, F.comment]
     }
   };
   const MAP = { 'tochka-yasnosti': ['consult'], game: ['game'], 'put-lotosa-prepay': ['deck'],
-    'resource-blend': ['blend', 0], 'resource-blend-deep': ['blend', 1], 'tebe-mozhno-2ml': ['tebe', 0], 'tebe-mozhno-5ml': ['tebe', 1] };
+    'resource-blend': ['blend', 0], 'resource-blend-deep': ['blend', 1], 'tebe-mozhno-2ml': ['tebe', 0], 'tebe-mozhno-5ml': ['tebe', 1], 'navigator-2027': ['nav27'] };
 
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const rub = (n) => n.toLocaleString('ru-RU').replace(/ /g, ' ') + ' ₽';
@@ -93,7 +97,7 @@
       (p.price || p.variants ? `<p class="ord__price"><span>Стоимость</span><b data-ord-price></b>${p.note ? `<small>${esc(p.note)}</small>` : ''}</p>` : '') +
       `<form class="ord__form" novalidate><div class="ord__grid">${p.fields.map(field).join('')}</div>` +
       '<input class="ord__hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">' +
-      '<label class="ord__ok"><input type="checkbox" name="consent" required><span>Я даю согласие на обработку моих персональных данных для связи со мной по этой заявке</span></label>' +
+      '<label class="ord__ok"><input type="checkbox" name="consent" required><span>Я даю <a href="https://docs.google.com/document/d/1v9lH-kX9lsJ_04wVbl9wr4CNBOH5hH1v/edit?usp=sharing" target="_blank" rel="noopener">согласие на обработку моих персональных данных</a> для связи со мной по этой заявке и принимаю условия <a href="https://docs.google.com/document/d/1gV1cqTJIpaQVePzlMiYbjq21DVAG11JJ/edit?usp=sharing" target="_blank" rel="noopener">публичной оферты</a></span></label>' +
       '<span class="ord__err ord__err--ok" aria-live="polite"></span>' +
       '<button class="btn btn--violet ord__send" type="submit"><span>Отправить заявку</span></button>' +
       '<p class="ord__fail" role="alert" hidden></p></form>';
