@@ -493,6 +493,17 @@
   });
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(box);
   new ResizeObserver(paint).observe(ring);
+  // высота карточки – по самой длинной фразе: иначе при смене фразы вся страница ниже сдвигалась
+  let fitW = 0;
+  const fitText = () => {
+    const w = text.clientWidth; if (!w || w === fitW) return; fitW = w;
+    const g = text.cloneNode(false); g.removeAttribute('data-minds-text'); g.style.cssText = `position:absolute;visibility:hidden;left:0;top:0;width:${w}px;min-height:0!important`;
+    text.parentElement.appendChild(g);
+    let h = 0; msgs.forEach((m) => { g.textContent = m; h = Math.max(h, g.offsetHeight); });
+    g.remove(); text.style.setProperty('min-height', h + 'px', 'important');
+  };
+  fitText(); new ResizeObserver(fitText).observe(text.parentElement);
+  document.fonts?.ready.then(() => { fitW = 0; fitText(); });
   paint(); show(0);
   if (!reduce) setInterval(() => {
     if (visible && !drag && !document.hidden && !box.matches(":hover,:focus-within") && performance.now() - lastUse > 9000 && box.offsetParent) { target = Math.round(target) + 1; kick(); }

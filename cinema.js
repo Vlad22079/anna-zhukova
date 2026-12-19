@@ -3,7 +3,6 @@
 (function () {
   if (!window.gsap) return;
   const { gsap } = window;
-  if (window.SplitText) gsap.registerPlugin(window.SplitText);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const desk = matchMedia('(min-width: 861px) and (pointer: fine)').matches;
@@ -19,24 +18,8 @@
     io.observe(el);
   };
 
-  /* 2. Заголовки: буквы поднимаются из-под маски строк */
-  $$('[data-split]').forEach((el) => {
-    el.removeAttribute('data-split');
-    if (!window.SplitText) return;
-    const big = !calm && el.textContent.trim().length <= 34;
-    const split = new window.SplitText(el, { type: big ? 'lines,words,chars' : 'lines,words', mask: 'lines', linesClass: 'st-line' });
-    const parts = big ? split.chars : split.words;
-    const inHero = !!el.closest('.hero');
-    const tw = gsap.from(parts, {
-      paused: !inHero,
-      yPercent: calm ? 60 : 115, rotate: big ? 6 : 0, opacity: 0,
-      duration: calm ? 1.3 : big ? 1.1 : 0.9, ease: calm ? 'power3.out' : 'expo.out', stagger: big ? 0.028 : calm ? 0.04 : 0.018,
-      delay: inHero ? 0.15 : 0,
-      // после появления снимаем маски строк: иначе свечение текста обрезается прямоугольником
-      onComplete: () => { try { split.revert(); } catch (e) {} }
-    });
-    if (!inHero) seen(el, () => tw.play());
-  });
+  /* 2. Заголовки: r51 – разбивка на строки убрана. Разбитый заголовок был выше обычного (до 118 px),
+     и страница подпрыгивала, когда он собирался обратно. Появление – общий класс .reveal */
 
   /* 2b. Заголовок построчно (когда внутри строки есть значок) */
   $$('[data-lines]').forEach((el) => {
