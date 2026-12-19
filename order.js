@@ -1,7 +1,9 @@
 /* Заявки с сайта: одно окно, шесть форм, отправка на сервер, который пересылает заявку в Telegram-бот (и позже в Битрикс24).
-   ORDER_ENDPOINT – адрес сервера из папки bot/ (Cloudflare Worker). Пока он пустой, форма работает в демо-режиме: заявка никуда не уходит. */
+   Приём заявок – папка server/zayavki/ (PHP на хостинге), настройка описана в bot/README.md. */
 (() => {
-  const ORDER_ENDPOINT = '';
+  // на GitHub Pages и на своём компьютере PHP нет – там форма остаётся в демо-режиме
+  const DEMO = /(^|\.)github\.io$|^localhost$|^127\.|^$/.test(location.hostname);
+  const ORDER_ENDPOINT = DEMO ? '' : 'zayavki/order.php';
   const THANKS = 'Спасибо за твою заявку! В ближайшее время я свяжусь с тобой, чтобы обсудить все детали.';
 
   const F = {

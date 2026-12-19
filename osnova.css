@@ -2999,3 +2999,6 @@ br.br-m{display:none}
 .deck-static{position:absolute;inset:0;display:flex;gap:16px;align-items:center;justify-content:center;padding:0 16px;overflow:hidden}
 .deck-static img{flex:0 1 200px;min-width:0;aspect-ratio:4/5;object-fit:cover;border-radius:16px;box-shadow:0 24px 50px -24px rgba(0,0,0,.6)}
 @media (max-width:640px){.deck-static img:nth-child(n+3){display:none}}
+
+/* r47: «Авторские составы» – самая длинная подпись, на телефоне и планшете текст заходил на край кнопки */
+@media (max-width:860px){.ring__items .gl[href="#aroma"]{--cw:194px!important}}
