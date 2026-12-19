@@ -194,7 +194,7 @@
       const nx = p.x + p.vx, ny = p.y + p.vy, sz = p.w * k;
       if (hits(nx, ny, sz)) { p.vx *= -.3; p.vy *= -.3; } else { p.x = nx; p.y = ny; }
       p.rot += ((p.vx * 2.2 + Math.sin(t * .6) * 6) - p.rot) * .04;
-      p.el.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px) rotate(${(p.r + p.rot).toFixed(1)}deg)`;
+      p.el.style.transform = `translate3d(${p.x.toFixed(2)}px,${p.y.toFixed(2)}px,0) rotate(${(p.r + p.rot).toFixed(2)}deg)`;
     });
   };
   const sec = ring.closest('section');
@@ -212,17 +212,29 @@
   // круг вокруг Анны: по бокам плашки идут медленно (всегда видны – две слева, две справа),
   // а за ней и перед ней проскакивают быстро: зашла за неё справа – тут же вышла слева
   const anna = ring.querySelector('.ring__anna');
-  const WARP = .18;
+  // r50: ход почти ровный по всему кругу. Угол берём из таблицы длины дуги: раньше по бокам плашки шли
+  // со скоростью 9 px/с, а спереди 122, и это выглядело как остановки
+  const N = 720; let tab = null, tabKey = '';
+  const arc = (rx, ry) => {
+    const key = rx.toFixed(0) + ':' + ry.toFixed(0); if (key === tabKey) return; tabKey = key;
+    const d = [0];
+    for (let i = 1; i <= N; i++) { const a = (i - .5) / N * Math.PI * 2; d[i] = d[i - 1] + Math.hypot(rx * Math.cos(a), ry * 1.6 * Math.sin(a)); }
+    tab = new Float32Array(N + 1);
+    for (let i = 0, j = 0; i <= N; i++) { const s = i / N * d[N]; while (j < N - 1 && d[j + 1] < s) j++; tab[i] = (j + (s - d[j]) / (d[j + 1] - d[j])) / N * Math.PI * 2; }
+  };
+  const even = (p) => { const u = ((p / (Math.PI * 2)) % 1 + 1) % 1 * N, i = Math.min(N - 1, u | 0); return tab[i] + (tab[i + 1] - tab[i]) * (u - i); };
   const place = () => {
     const W = ring.offsetWidth, H = ring.offsetHeight, mob = W < 860;
     const gw = items[0].offsetWidth;
     // широкий круг у основания: от левого края до правого, за Анной и перед ней – ниже лица
     const rx = mob ? W / 2 - gw / 2 - 4 : W / 2 - gw / 2 - Math.max(24, W * .03);
-    const ry = mob ? 54 : Math.min(84, H * .095);
+    const ry = mob ? 64 : Math.min(84, H * .095);
+    if (!mob) arc(rx, ry);
     items.forEach((o, i) => {
-      const p = ang + i * Math.PI / 2, t = p + WARP * Math.sin(2 * p), z = Math.cos(t);
+      // на телефоне круг узкий: небольшой сдвиг нужен, чтобы передние плашки не наезжали друг на друга
+      const p = ang + i * Math.PI / 2, t = mob ? p + .14 * Math.sin(2 * p) : even(p), z = Math.cos(t);
       const x = Math.sin(t) * rx, y = z * ry, sc = .8 + (z + 1) * .12;
-      o.style.transform = `perspective(1000px) translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) rotateY(${(Math.sin(t) * -10).toFixed(1)}deg) scale(${sc.toFixed(3)})`;
+      o.style.transform = `perspective(1000px) translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) rotateY(${(Math.sin(t) * -10).toFixed(2)}deg) scale(${sc.toFixed(4)})`;
       o.style.zIndex = z > 0 ? 6 : 3;
       o.style.opacity = (.6 + (z + 1) * .2).toFixed(3);
     });
@@ -259,7 +271,7 @@
     if (visible) {
       if (!reduce) {
         if (!drag) {
-          const target = hover ? BASE * .18 : BASE;          // под курсором – почти останавливаются, чтобы легко нажать
+          const target = hover ? BASE * .5 : BASE;           // под курсором идут вдвое медленнее, но не встают
           vel += (target - vel) * Math.min(1, dt * .0025);   // инерция после броска гаснет плавно
           ang += vel * dt;
         }

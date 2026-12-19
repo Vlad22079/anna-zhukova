@@ -5,18 +5,8 @@
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fine = matchMedia('(pointer: fine)').matches;
   const desk = matchMedia('(min-width: 861px)').matches;
-  const gsap = window.gsap, ST = window.ScrollTrigger;
+  const gsap = window.gsap;
   const RB = window.RB;
-
-  /* 1. Первый экран: при прокрутке Анна отступает, плашки расходятся */
-  const ring = $('[data-ring]');
-  if (ring && gsap && ST && !reduce) {
-    const trig = { trigger: '.hero4', start: 'top top', end: 'bottom top', scrub: 1.1 };
-    gsap.to('.ring__anna', { scale: 0.9, yPercent: 6, ease: 'none', scrollTrigger: trig });
-    gsap.to('.ring__items', { scale: 1.14, opacity: 0.25, ease: 'none', scrollTrigger: { ...trig } });
-    gsap.to('.ring__petals', { scale: 1.2, opacity: 0, ease: 'none', scrollTrigger: { ...trig } });
-    gsap.to('.hero4__l, .hero4__r', { yPercent: -8, ease: 'none', scrollTrigger: { ...trig } });
-  }
 
   /* 2. Коллаж: фото наклоняются за курсором (по мотивам Tilted Card) */
   if (fine && !reduce) $$('[data-tilt]').forEach((f) => {
@@ -99,11 +89,16 @@
   if (gal && RB) {
     const io = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return; io.disconnect();
-      RB.mount('CircularGallery', gal, {
+      // собираем галерею в паузе между прокрутками; если паузы нет – когда до неё остался один экран
+      let t = 0, done = false;
+      const go = () => { if (done) return; done = true; clearTimeout(t); removeEventListener('scroll', wait); mount(); };
+      const wait = () => { clearTimeout(t); if (gal.getBoundingClientRect().top < innerHeight * 2) go(); else t = setTimeout(go, 260); };
+      addEventListener('scroll', wait, { passive: true }); wait();
+    }, { rootMargin: '6000px 0px' });
+    const mount = () => RB.mount('CircularGallery', gal, {
         items: ['img/gal/cards.webp', 'img/gal/box-set.webp', 'img/gal/kit-open.webp', 'img/gal/pouch.webp', 'img/gal/booklet.webp', 'img/gal/kit-full.webp']
           .map((image) => ({ image, text: '' })),
         bend: desk ? 2.4 : 1.4, borderRadius: 0.06, scrollSpeed: 1.6, showTitles: false, snap: true, autoScroll: 0, openOnClick: false });
-    }, { rootMargin: '1600px 0px' }); // заранее: загрузка фото в WebGL не попадает на момент прокрутки
     io.observe(gal);
   }
 
@@ -140,8 +135,16 @@
         li.classList.toggle('on', p > 0.005 && p >= at - 0.01);
       });
     };
-    if (reduce || !ST) paint(1);
-    else ST.create({ trigger: tl, start: 'top 80%', end: 'bottom 45%', scrub: 1, onUpdate: (s) => paint(s.progress), onRefresh: (s) => paint(s.progress) });
+    if (reduce || !gsap) paint(1);
+    else {
+      // линия заполняется сама, когда блок вошёл в экран
+      paint(0);
+      const io = new IntersectionObserver(([en]) => {
+        if (!en.isIntersecting) return; io.disconnect();
+        const o = { p: 0 }; gsap.to(o, { p: 1, duration: vertical() ? 4 : 2.6, ease: 'power1.inOut', onUpdate: () => paint(o.p) });
+      }, { rootMargin: '0px 0px -25% 0px' });
+      io.observe(tl);
+    }
   }
 
   /* 9. «С чего начать»: фото продукта летит за курсором */
@@ -158,13 +161,6 @@
       a.addEventListener('pointerleave', () => { on = false; peek.classList.remove('on'); });
     });
   }
-
-  /* 10. Плавный переход цвета из светлых блоков в тёмные */
-  if (gsap && ST && !reduce) $$('[data-tone]').forEach((sec) => {
-    const v = document.createElement('div'); v.className = 'tone-veil'; v.setAttribute('aria-hidden', 'true'); sec.prepend(v);
-    gsap.fromTo(v, { opacity: 1 }, { opacity: 0, ease: 'none', scrollTrigger: { trigger: sec, start: 'top bottom', end: 'top 65%', scrub: 1 } });
-  });
-
 
   /* 11. Консультация: четыре раскрывашки → вкладки с живыми панелями */
   const parts = $('.service__parts');
@@ -236,15 +232,16 @@
       io.observe(dive);
     }
     const lines = $$('.dive__t', dive);
-    if (gsap && ST && !reduce) {
+    if (gsap && !reduce) {
       gsap.set(lines, { opacity: 0, y: 30 });
-      const tl = gsap.timeline({ scrollTrigger: { trigger: dive, start: desk ? 'top 20%' : 'top 60%', end: desk ? 'bottom bottom' : 'bottom 40%', scrub: 1.2 } });
-      lines.forEach((l, i) => tl.to(l, { opacity: 1, y: 0, duration: 1, ease: 'power2.out' }, i * 1.1));
-      tl.to({}, { duration: 0.6 });
+      const io = new IntersectionObserver((es) => es.forEach((en) => {
+        if (!en.isIntersecting) return; io.unobserve(en.target);
+        gsap.to(en.target, { opacity: 1, y: 0, duration: 1.1, ease: 'power2.out' });
+      }), { rootMargin: '0px 0px -18% 0px' });
+      lines.forEach((l) => io.observe(l));
     }
   }
 
-  if (ST) setTimeout(() => ST.refresh(), 400);
 })();
 
 /* r45 · если браузер отобрал у живого слоя WebGL (много вкладок, слабая видеокарта), холст мог стать белой полосой.

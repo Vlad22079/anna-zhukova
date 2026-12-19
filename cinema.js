@@ -1,9 +1,8 @@
 // «Кино» – общий слой движения на GSAP + ScrollTrigger + SplitText + Lenis.
 // Пресеты взяты из навыка ui-ux-pro-max (domain: gsap). Всё уважает prefers-reduced-motion.
 (function () {
-  if (!window.gsap || !window.ScrollTrigger) return;
-  const { gsap, ScrollTrigger } = window;
-  gsap.registerPlugin(ScrollTrigger);
+  if (!window.gsap) return;
+  const { gsap } = window;
   if (window.SplitText) gsap.registerPlugin(window.SplitText);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -13,23 +12,12 @@
   document.documentElement.classList.add('cinema');
   if (reduce) return;
 
-  /* 1. Плавная прокрутка (только компьютер) */
-  let lenis = null;
-  // r48: выключена. Скрипт догонял колесо мыши с задержкой, и прокрутка казалась вязкой.
-  // Обычная прокрутка браузера не зависит от нагрузки на страницу.
-  const SMOOTH = false;
-  if (SMOOTH && desk && window.Lenis) {
-    lenis = window.__lenis = new window.Lenis({ lerp: 0.075, wheelMultiplier: 0.9, smoothWheel: true, syncTouch: false });
-    lenis.on('scroll', ScrollTrigger.update);
-    gsap.ticker.add((t) => lenis.raf(t * 1000));
-    gsap.ticker.lagSmoothing(0);
-    document.addEventListener('click', (e) => {
-      const a = e.target.closest('a[href^="#"]'); if (!a) return;
-      const id = a.getAttribute('href'); if (id.length < 2) return;
-      const t = document.querySelector(id); if (!t) return;
-      e.preventDefault(); lenis.scrollTo(t, { offset: t.id === 'about' ? -50 : -10, duration: 1.4 });
-    });
-  }
+  // r50: ScrollTrigger и Lenis убраны. ScrollTrigger при каждом изменении высоты страницы сам переставлял
+  // прокрутку, и колесо дёргалось. Появления запускает IntersectionObserver: один раз, когда блок вошёл в экран.
+  const seen = (el, fn) => {
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); fn(); } }, { rootMargin: '0px 0px -10% 0px' });
+    io.observe(el);
+  };
 
   /* 2. Заголовки: буквы поднимаются из-под маски строк */
   $$('[data-split]').forEach((el) => {
@@ -39,14 +27,15 @@
     const split = new window.SplitText(el, { type: big ? 'lines,words,chars' : 'lines,words', mask: 'lines', linesClass: 'st-line' });
     const parts = big ? split.chars : split.words;
     const inHero = !!el.closest('.hero');
-    gsap.from(parts, {
+    const tw = gsap.from(parts, {
+      paused: !inHero,
       yPercent: calm ? 60 : 115, rotate: big ? 6 : 0, opacity: 0,
       duration: calm ? 1.3 : big ? 1.1 : 0.9, ease: calm ? 'power3.out' : 'expo.out', stagger: big ? 0.028 : calm ? 0.04 : 0.018,
       delay: inHero ? 0.15 : 0,
-      scrollTrigger: inHero ? undefined : { trigger: el, start: 'top 88%', once: true },
       // после появления снимаем маски строк: иначе свечение текста обрезается прямоугольником
       onComplete: () => { try { split.revert(); } catch (e) {} }
     });
+    if (!inHero) seen(el, () => tw.play());
   });
 
   /* 2b. Заголовок построчно (когда внутри строки есть значок) */
@@ -59,16 +48,12 @@
   /* 3. Фото раскрываются из рамки, внутри – лёгкий наезд камеры */
   $$('[data-wipe]').forEach((fig) => {
     fig.removeAttribute('data-wipe'); fig.removeAttribute('data-zoom');
-    const media = fig.querySelector('img,video');
     const r = getComputedStyle(fig).borderTopLeftRadius || '0px';
-    gsap.fromTo(fig, { clipPath: `inset(14% 10% 14% 10% round ${r})` }, {
-      clipPath: `inset(0% 0% 0% 0% round ${r})`, ease: 'power3.out', duration: 1.4,
-      scrollTrigger: { trigger: fig, start: 'top 90%', once: true }
+    const tw = gsap.fromTo(fig, { clipPath: `inset(14% 10% 14% 10% round ${r})` }, {
+      paused: true,
+      clipPath: `inset(0% 0% 0% 0% round ${r})`, ease: 'power3.out', duration: 1.4
     });
-    if (media) gsap.fromTo(media, { scale: 1.28 }, {
-      scale: 1, ease: 'none',
-      scrollTrigger: { trigger: fig, start: 'top bottom', end: 'bottom top', scrub: 1.2 }
-    });
+    seen(fig, () => tw.play());
   });
   $$('[data-zoom]').forEach((z) => z.removeAttribute('data-zoom'));
 
@@ -81,32 +66,9 @@
     const media = el.querySelector(':scope > video, :scope > img');
     const tgt = media && el.children.length > 1 ? media : el;
     tgt.classList.add('bloom-m');
-    gsap.fromTo(tgt, { '--bm': 0.25, scale: 0.9 }, {
-      '--bm': 1, scale: 1.04, ease: 'none',
-      scrollTrigger: { trigger: el, start: 'top 95%', end: 'center 45%', scrub: 1.4 }
-    });
+    const tw = gsap.fromTo(tgt, { '--bm': 0.25, scale: 0.9 }, { '--bm': 1, scale: 1.04, ease: 'power2.out', duration: 2, paused: true });
+    seen(el, () => tw.play());
   });
-
-  /* 5. Первый экран уплывает вглубь при прокрутке */
-  const heroIn = document.querySelector('[data-hero-out]');
-  if (heroIn) gsap.to(heroIn, {
-    scale: calm ? 0.97 : 0.92, yPercent: calm ? 2 : 5, opacity: calm ? 0.85 : 0.6, borderRadius: calm ? 28 : 44, ease: 'none',
-    scrollTrigger: { trigger: heroIn, start: 'top top', end: 'bottom top', scrub: 1 }
-  });
-
-  /* 6. Многослойный параллакс (декор, не текст) */
-  $$('[data-depth]').forEach((el) => {
-    if (calm) return;
-    gsap.to(el, { yPercent: -100 * (+el.dataset.depth || 0.1), ease: 'none',
-      scrollTrigger: { trigger: el.closest('section') || el, start: 'top bottom', end: 'bottom top', scrub: 1.1 } });
-  });
-
-  /* 7. Бегущая строка наклоняется от скорости прокрутки */
-  const mq = $$('.marquee__in');
-  if (mq.length) {
-    const skew = gsap.quickTo(mq, 'skewX', { duration: 0.4, ease: 'power3' });
-    ScrollTrigger.create({ onUpdate: (s) => skew(gsap.utils.clamp(-12, 12, s.getVelocity() / -260)) });
-  }
 
   /* 8. Списки – ступенькой */
   $$('[data-stagger]').forEach((list) => {
@@ -149,18 +111,7 @@
   setTimeout(() => {
     if (document.timeline && document.timeline.currentTime > 400) return;
     document.getAnimations().forEach((a) => { try { a.finish(); } catch (e) {} });
-    gsap.globalTimeline.getChildren(true, true, false).forEach((t) => { if (!t.scrollTrigger) t.progress(1); });
+    gsap.globalTimeline.getChildren(true, true, false).forEach((t) => { if (!t.paused()) t.progress(1); });
   }, 2500);
 
-  // пересчёт после загрузки картинок и шрифтов
-  addEventListener('load', () => ScrollTrigger.refresh());
-  if (document.fonts) document.fonts.ready.then(() => ScrollTrigger.refresh());
-  // высота страницы меняется (догружаются фото) – пересчитать точки срабатывания
-  let rt; new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(() => { if (lenis) lenis.resize(); ScrollTrigger.refresh(true); }, 200); }).observe(document.body);
-  // у самого низа страницы показать всё, до чего прокрутка уже не дотянется
-  const tail = () => {
-    if (scrollY < ScrollTrigger.maxScroll(window) - 80) return;
-    ScrollTrigger.getAll().forEach((st) => { if (st.animation && st.animation.progress() === 0) st.animation.progress(1); });
-  };
-  addEventListener('scroll', tail, { passive: true });
 })();

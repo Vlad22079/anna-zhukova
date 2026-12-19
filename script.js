@@ -47,7 +47,9 @@
 
   // Мягкий параллакс слов в герое
   const par = document.querySelectorAll('[data-parallax]');
-  if (!reduce && par.length && window.innerWidth > 860) {
+  // r50: выключен – сдвиг считался на каждом кадре и отставал от прокрутки, слова подрагивали
+  const PARALLAX = false;
+  if (PARALLAX && !reduce && par.length && window.innerWidth > 860) {
     let ticking = false;
     const run = () => {
       const y = window.scrollY;
