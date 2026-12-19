@@ -45,7 +45,7 @@
 
 // React Bits · LightRays: живые лучи в тёмных блоках «Пути Лотоса» вместо нарисованного луча.
 (function () {
-  if (!window.LightRays) return;
+  if (!window.LightRays) return; // r48: скрипт лучей больше не подключён, вместо него нарисованный луч
   // телефон: без живых лучей – WebGL во время прокрутки дёргает экран
   if (!matchMedia('(min-width: 861px) and (pointer: fine)').matches) return;
   const desk = matchMedia('(min-width: 861px) and (pointer: fine)').matches;
@@ -85,7 +85,8 @@
   if (desk) bg($('#about'), 'ImageTrail', { items: ['img/v11/tebe-5ml-gen.webp', 'img/v11/tebe-2ml-gen.webp', 'img/v2/cards.webp', 'img/v11/pouch.webp', 'img/v2/approach.webp', 'img/v11/box-set.webp'], size: 150, radius: 18, threshold: 120, lifetime: 0.55, rotation: 4 }, 'rb-bg--trail');
 
   // телефон: живые WebGL-фоны выключены, чтобы прокрутка шла плавно; ниже остаются только лёгкие вещи
-  const live = desk;
+  // r48: на компьютере тоже выключены – вместе они грузили видеокарту
+  const live = false;
   // Предзаказ – боковые лучи (SideRays) вместо прежних
   if (live) bg($('#preorder'), 'SideRays', { rayColor1: GOLD, rayColor2: '#C8B2F5', blend: 0.55, origin: 'top-right', speed: 0.8, intensity: 0.9, spread: 1.6, density: 4, glow: 0.7, dust: 0.25, followMouse: desk, mouseInfluence: 0.2, maxDevicePixelRatio: desk ? 1.5 : 1 });
 
@@ -224,7 +225,6 @@
       o.style.transform = `perspective(1000px) translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) rotateY(${(Math.sin(t) * -10).toFixed(1)}deg) scale(${sc.toFixed(3)})`;
       o.style.zIndex = z > 0 ? 6 : 3;
       o.style.opacity = (.6 + (z + 1) * .2).toFixed(3);
-      o.style.filter = z < -.55 ? `blur(${((-z - .55) * 3).toFixed(2)}px)` : 'none';
     });
   };
   // перетаскивание: крутит круг, после отпускания он плавно возвращается к своему ходу
@@ -441,7 +441,6 @@
       const a = Math.abs(off);
       p.style.transform = `translateX(${(off * sp).toFixed(1)}px) translateZ(${(-a * 140).toFixed(0)}px) rotateY(${(off * -24).toFixed(1)}deg) scale(${(1 - Math.min(a, 2.5) * .15).toFixed(3)})`;
       p.style.opacity = Math.max(0, 1 - a * .34).toFixed(3);
-      p.style.filter = a > .05 ? `blur(${(a * 1.3).toFixed(1)}px) saturate(${(1 - a * .2).toFixed(2)})` : 'none';
       p.style.zIndex = String(20 - Math.round(a * 4));
     });
   };
@@ -751,7 +750,7 @@
 
 /* r8 · телефон: мягкая прокрутка к якорям на GSAP – плавный разгон и торможение, касание экрана её прерывает */
 (() => {
-  if (window.__lenis || innerWidth > 860) return;
+  if (window.__lenis) return;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let tw = null;
   const stop = () => { if (tw) { tw.kill(); tw = null; } };
@@ -774,7 +773,7 @@
     const t = document.querySelector(id);
     if (!t) return;
     e.preventDefault();
-    window.__smoothTo(t, id === '#top' ? 0 : 76);
+    window.__smoothTo(t, id === '#top' ? 0 : innerWidth > 860 ? (t.id === 'about' ? 50 : 10) : 76);
     history.replaceState(null, '', id);
   });
 })();
@@ -1006,7 +1005,6 @@
       const t = (p - a0 - i * span) / span;
       const v = t < 0 || t > 1 ? 0 : Math.min(1, t * 5, (1 - t) * 5);
       c.style.opacity = v; c.style.transform = `translateY(${(1 - v) * 14}px)`;
-      c.style.filter = `blur(${(1 - v) * 4}px)`;
     });
     title.style.opacity = 1 - seg(p, .8, .88);
     root.style.setProperty('--p', p.toFixed(3));

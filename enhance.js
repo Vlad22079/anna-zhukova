@@ -100,7 +100,7 @@
     const io = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return; io.disconnect();
       RB.mount('CircularGallery', gal, {
-        items: ['img/v2/cards.webp', 'img/v11/box-set.webp', 'img/v11/kit-open.webp', 'img/v11/pouch.webp', 'img/v11/booklet.webp', 'img/v11/kit-full.webp']
+        items: ['img/gal/cards.webp', 'img/gal/box-set.webp', 'img/gal/kit-open.webp', 'img/gal/pouch.webp', 'img/gal/booklet.webp', 'img/gal/kit-full.webp']
           .map((image) => ({ image, text: '' })),
         bend: desk ? 2.4 : 1.4, borderRadius: 0.06, scrollSpeed: 1.6, showTitles: false, snap: true, autoScroll: 0, openOnClick: false });
     }, { rootMargin: '1600px 0px' }); // заранее: загрузка фото в WebGL не попадает на момент прокрутки
@@ -203,7 +203,7 @@
         panels.forEach((p, k) => { p.classList.toggle('is-on', k === i); p.setAttribute('aria-hidden', k !== i); p.inert = k !== i; });
         if (focus) tabs[i].focus();
         const kids = panels[i].querySelectorAll(':scope > p, :scope > h3, .qcards > li, .arrows > li, .included > li');
-        if (gsap && !reduce && cur !== -1) gsap.fromTo(kids, { y: 18, opacity: 0, filter: 'blur(6px)' }, { y: 0, opacity: 1, filter: 'blur(0px)', duration: .7, ease: 'power3.out', stagger: .045, overwrite: true, clearProps: 'filter' });
+        if (gsap && !reduce && cur !== -1) gsap.fromTo(kids, { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: .7, ease: 'power3.out', stagger: .045, overwrite: true, clearProps: 'filter' });
         cur = i;
       };
       tabs.forEach((t, i) => t.addEventListener('click', () => show(i)));
@@ -237,9 +237,9 @@
     }
     const lines = $$('.dive__t', dive);
     if (gsap && ST && !reduce) {
-      gsap.set(lines, { opacity: 0, y: 30, filter: 'blur(8px)' });
+      gsap.set(lines, { opacity: 0, y: 30 });
       const tl = gsap.timeline({ scrollTrigger: { trigger: dive, start: desk ? 'top 20%' : 'top 60%', end: desk ? 'bottom bottom' : 'bottom 40%', scrub: 1.2 } });
-      lines.forEach((l, i) => tl.to(l, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 1, ease: 'power2.out' }, i * 1.1));
+      lines.forEach((l, i) => tl.to(l, { opacity: 1, y: 0, duration: 1, ease: 'power2.out' }, i * 1.1));
       tl.to({}, { duration: 0.6 });
     }
   }
@@ -263,4 +263,10 @@
       gal.appendChild(row);
     }
   }, true);
+})();
+
+/* r48 · анимации блока стоят на паузе, пока его не видно на экране */
+(() => {
+  const io = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('fx-off', !e.isIntersecting)), { rootMargin: '120px 0px' });
+  document.querySelectorAll('main section, main > div, footer').forEach((s) => io.observe(s));
 })();

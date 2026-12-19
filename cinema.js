@@ -15,7 +15,10 @@
 
   /* 1. Плавная прокрутка (только компьютер) */
   let lenis = null;
-  if (desk && window.Lenis) {
+  // r48: выключена. Скрипт догонял колесо мыши с задержкой, и прокрутка казалась вязкой.
+  // Обычная прокрутка браузера не зависит от нагрузки на страницу.
+  const SMOOTH = false;
+  if (SMOOTH && desk && window.Lenis) {
     lenis = window.__lenis = new window.Lenis({ lerp: 0.075, wheelMultiplier: 0.9, smoothWheel: true, syncTouch: false });
     lenis.on('scroll', ScrollTrigger.update);
     gsap.ticker.add((t) => lenis.raf(t * 1000));
@@ -125,7 +128,9 @@
   });
 
   /* 10. Частицы света (canvas) в тёмных блоках – навык ui-styling / canvas */
-  $$('[data-particles]').forEach((sec) => {
+  // r48: выключены. Холст был во весь блок (до 4000 px в высоту) и перерисовывался каждый кадр.
+  const DUST = false;
+  if (DUST) $$('[data-particles]').forEach((sec) => {
     const c = document.createElement('canvas'); c.className = 'particles'; c.setAttribute('aria-hidden', 'true');
     sec.prepend(c);
     const ctx = c.getContext('2d'), col = sec.dataset.particles || '230,210,171';
@@ -151,7 +156,7 @@
   addEventListener('load', () => ScrollTrigger.refresh());
   if (document.fonts) document.fonts.ready.then(() => ScrollTrigger.refresh());
   // высота страницы меняется (догружаются фото) – пересчитать точки срабатывания
-  let rt; new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(() => { if (lenis) lenis.resize(); ScrollTrigger.refresh(); }, 200); }).observe(document.body);
+  let rt; new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(() => { if (lenis) lenis.resize(); ScrollTrigger.refresh(true); }, 200); }).observe(document.body);
   // у самого низа страницы показать всё, до чего прокрутка уже не дотянется
   const tail = () => {
     if (scrollY < ScrollTrigger.maxScroll(window) - 80) return;
